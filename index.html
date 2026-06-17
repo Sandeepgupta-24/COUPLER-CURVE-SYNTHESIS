@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Coupler Curve Synthesis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>  
+    <div class="app-container">
+        <aside class="sidebar">
+            <h2>Mechanism Synthesis</h2>
+            <p class="subtitle">4 & 5-Point Coupler Synthesis</p>
+            
+            <div class="control-group">
+                <h3>Synthesis Mode</h3>
+                <div class="btn-row">
+                    <button id="mode4Btn" class="btn-primary">4-Point</button>
+                    <button id="mode5Btn" class="btn-secondary">5-Point </button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Target Points</h3>
+                <ul id="pointList" class="point-list">
+                    <li>No points selected</li>
+                </ul>
+                <button id="clearBtn" class="btn-secondary">Clear Points</button>
+            </div>
+
+            <div class="control-group">
+                <h3>Input Mode</h3>
+                <div class="btn-row">
+                    <button id="modeAutoBtn" class="btn-primary">Auto (Points)</button>
+                    <button id="modeManualBtn" class="btn-secondary">Manual (Lengths)</button>
+                </div>
+            </div>
+
+            <div id="autoSolverGroup" class="control-group">
+                <h3>Global Solver</h3>
+                <button id="synthesizeBtn" class="btn-primary" disabled>Synthesize Mechanism</button>
+                <div id="statusMsg" class="status-msg">Click canvas to add points.</div>
+            </div>
+
+            <div id="manualInputGroup" class="control-group hidden">
+                <h3>Manual Linkage Parameters</h3>
+                <div class="manual-inputs">
+                    <div class="input-row">
+                        <label>Crank (a):</label>
+                        <input type="number" id="input_a" value="80" min="1" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>Coupler (b):</label>
+                        <input type="number" id="input_b" value="150" min="1" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>Follower (c):</label>
+                        <input type="number" id="input_c" value="120" min="1" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>Coupler Pt (rp):</label>
+                        <input type="number" id="input_rp" value="100" min="0" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>Gamma (°):</label>
+                        <input type="number" id="input_gamma" value="30" step="1">
+                    </div>
+                    <div class="input-row-header">Ground Pivot A0</div>
+                    <div class="input-row">
+                        <label>A0 x:</label>
+                        <input type="number" id="input_a0x" value="-100" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>A0 y:</label>
+                        <input type="number" id="input_a0y" value="0" step="1">
+                    </div>
+                    <div class="input-row-header">Ground Pivot B0</div>
+                    <div class="input-row">
+                        <label>B0 x:</label>
+                        <input type="number" id="input_b0x" value="100" step="1">
+                    </div>
+                    <div class="input-row">
+                        <label>B0 y:</label>
+                        <input type="number" id="input_b0y" value="0" step="1">
+                    </div>
+                </div>
+                <button id="applyManualBtn" class="btn-primary" style="margin-top:10px;">Apply Manual Linkage</button>
+                <div id="manualStatusMsg" class="status-msg"></div>
+            </div>
+
+            <div class="control-group">
+                <h3>Visualizations</h3>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="showPathToggle" checked> Coupler Path Trace</label>
+                    <label><input type="checkbox" id="showVelToggle"> Velocity Vectors</label>
+                    <label><input type="checkbox" id="showAccToggle"> Acceleration Vectors</label>
+                    <label><input type="checkbox" id="showCentersToggle"> Instantaneous Centers (I13, I24)</label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Animation Controls</h3>
+                <div class="slider-group">
+                    <label>Input Speed (ω): <span id="speedValDisplay">5</span> rad/s</label>
+                    <input type="range" id="speedSlider" min="1" max="20" value="5">
+                </div>
+                <div class="btn-row">
+                    <button id="playPauseBtn" class="btn-secondary" disabled>Play / Pause</button>
+                    <button id="stepBtn" class="btn-secondary" disabled>Step</button>
+                </div>
+                <button id="themeToggle" class="btn-secondary" style="margin-top:10px;">Toggle Light/Dark</button>
+            </div>
+
+            <div class="control-group">
+                <h3>Live Kinematic Data</h3>
+                <p id="grashofStatus" style="margin-bottom: 5px;">Condition: N/A</p>
+                <table class="data-table">
+                    <tr><td>Transmission (μ):</td><td id="data_mu">0.00°</td></tr>
+                    <tr><td>ω<sub>3</sub> (Coupler):</td><td id="data_w3">0.00</td></tr>
+                    <tr><td>ω<sub>4</sub> (Follower):</td><td id="data_w4">0.00</td></tr>
+                    <tr><td>V<sub>A</sub> Mag:</td><td id="data_va">0.00</td></tr>
+                    <tr><td>V<sub>B</sub> Mag:</td><td id="data_vb">0.00</td></tr>
+                    <tr><td>V<sub>P</sub> Mag:</td><td id="data_vp">0.00</td></tr>
+                    <tr><td>α<sub>3</sub> (Coupler):</td><td id="data_a3">0.00</td></tr>
+                    <tr><td>α<sub>4</sub> (Follower):</td><td id="data_a4">0.00</td></tr>
+                    <tr><td>A<sub>A</sub> Mag:</td><td id="data_aa">0.00</td></tr>
+                    <tr><td>A<sub>B</sub> Mag:</td><td id="data_ab">0.00</td></tr>
+                    <tr><td>A<sub>P</sub> Mag:</td><td id="data_ap">0.00</td></tr>
+                </table>
+            </div>
+
+            <div class="control-group">
+                <h3>Export Options</h3>
+                <div class="btn-row">
+                    <button id="exportImgBtn" class="btn-secondary">Export PNG</button>
+                    <button id="exportJsonBtn" class="btn-secondary">Export JSON</button>
+                </div>
+                <button id="exportVideoBtn" class="btn-secondary" style="margin-top:5px;">Export Video (WebM)</button>
+                <div id="videoProgress" class="status-msg hidden"></div>
+            </div>
+            
+            <footer class="app-footer">
+                <p>Developed by Sandeep Gupta</p>
+                <p class="ai-credit">Assisted by AI</p>
+            </footer>
+        </aside>
+        
+        <main class="canvas-container">
+            <canvas id="canvas"></canvas>
+            <div id="loadingOverlay" class="hidden">Synthesizing (Numerical Solver Running)...</div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
